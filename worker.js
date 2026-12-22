@@ -1,4 +1,4 @@
-const VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
+const VISION_MODEL = "@cf/qwen/qwen3.8-27b";
 const TEXT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 
@@ -29,6 +29,16 @@ function dataUrlToBlob(dataUrl) {
   if (bytes.byteLength > 3_000_000) throw new Error("La imagen enviada supera los 3 MB.");
   return new Blob([bytes], {type:mime});
 }
+function getText(result) {
+  if (typeof result === "string") return result;
+  if (typeof result?.response === "string") return result.response;
+  if (typeof result?.result === "string") return result.result;
+  if (typeof result?.description === "string") return result.description;
+  const content = result?.choices?.[0]?.message?.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) return content.map(x => x.text || "").join("\n");
+  return "";
+}
 function bytesToBase64(bytes) {
   let binary = "";
   const chunk = 0x8000;
@@ -36,9 +46,6 @@ function bytesToBase64(bytes) {
     binary += String.fromCharCode(...bytes.subarray(i, i+chunk));
   }
   return btoa(binary);
-}
-function getText(result) {
-  return result?.response || result?.result || result?.description || "";
 }
 function extractImageBytes(result) {
   if (result instanceof Uint8Array) return result;
@@ -61,7 +68,7 @@ export default {
     }
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/") {
-      return json({status:"ok",service:"Estudio AI Worker"},200,headers);
+      return json({status:"ok",service:"Estudio AI Worker",visionModel:VISION_MODEL},200,headers);
     }
     if (request.method !== "POST") return json({error:"Método no permitido."},405,headers);
 
@@ -70,18 +77,23 @@ export default {
 
       if (url.pathname === "/analyze") {
         const image = dataUrlToBlob(body.image);
+        const imageData = `data:${image.type};base64,${bytesToBase64(new Uint8Array(await image.arrayBuffer()))}`;
         const name = String(body.name || "imagen").slice(0,120);
         const result = await env.AI.run(VISION_MODEL, {
           messages: [
             {role:"system",content:"Eres un analista visual experto. Describe de forma concreta lo que se ve y, especialmente, las decisiones estéticas: estilo artístico, paleta de color, iluminación, composición, perspectiva, formas, líneas, texturas, nivel de detalle, ambiente y elementos recurrentes. No inventes detalles que no estén visibles. Responde en español, en un solo texto estructurado y conciso."},
-            {role:"user",content:`Analiza esta imagen llamada "${name}". Separa claramente el contenido representado de su estilo visual.`}
+            {role:"user",content:[
+              {type:"text",text:`Analiza esta imagen llamada "${name}". Separa claramente el contenido representado de su estilo visual.`},
+              {type:"image_url",image_url:{url:imageData,detail:"high"}}
+            ]}
           ],
-          image: `data:${image.type};base64,${bytesToBase64(new Uint8Array(await image.arrayBuffer()))}`,
-          max_tokens: 500,
-          temperature: 0.25
+          max_completion_tokens: 550,
+          temperature: 0.25,
+          reasoning_effort: "low",
+          chat_template_kwargs: {enable_thinking:false}
         });
         const description = getText(result);
-        if (!description) throw new Error("El modelo de visión no devolvió una descripción.");
+        if (!description) throw new Error("Qwen no devolvió una descripción. Revisa la respuesta del modelo en Cloudflare.");
         return json({description},200,headers);
       }
 
@@ -89,7 +101,7 @@ export default {
         if (!Array.isArray(body.images) || !body.images.length || body.images.length > 12) {
           return json({error:"Se necesitan entre 1 y 12 descripciones de imágenes."},400,headers);
         }
-        const descriptions = body.images.map((item,i)=>
+        const descriptions = body.images.map((item,i) =>
           `${i+1}. ${String(item.name||"Imagen").slice(0,100)}: ${String(item.description||"").slice(0,1800)}`
         ).join("\n\n");
         const result = await env.AI.run(TEXT_MODEL,{
@@ -114,9 +126,7 @@ export default {
         const refs=Array.isArray(body.referenceImages)?body.referenceImages.slice(0,4):[];
 
         const form=new FormData();
-        form.append("prompt",
-          `Create a new original image. Follow the visual style of the supplied reference images, not their exact subjects. Maintain consistent art direction.\n\nSTYLE GUIDE:\n${style}\n\nNEW IMAGE REQUEST:\n${prompt}\n\nKeep the same visual language, palette, linework, lighting, texture and composition principles. The requested subject and scene must be new.`
-        );
+        form.append("prompt",`Create a new original image. Follow the visual style of the supplied reference images, not their exact subjects. Maintain consistent art direction.\n\nSTYLE GUIDE:\n${style}\n\nNEW IMAGE REQUEST:\n${prompt}\n\nKeep the same visual language, palette, linework, lighting, texture and composition principles. The requested subject and scene must be new.`);
         form.append("width",String(width));
         form.append("height",String(height));
         form.append("guidance","4");
@@ -130,7 +140,6 @@ export default {
         });
         const bytes=extractImageBytes(result);
         if(!bytes) {
-          // Algunas versiones del runtime pueden devolver la imagen en una propiedad serializable.
           if(typeof result?.image==="string") return json({image:result.image.replace(/^data:image\/\w+;base64,/,"")},200,headers);
           throw new Error("El modelo de imagen no devolvió datos binarios. Revisa el modelo y la respuesta en Cloudflare.");
         }

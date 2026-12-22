@@ -1,4 +1,4 @@
-name = "estudio-style-ai"
+name = "image-ai"
 main = "worker.js"
 compatibility_date = "2026-12-22"
 
@@ -6,6 +6,4 @@ compatibility_date = "2026-12-22"
 binding = "AI"
 
 [vars]
-# Cambia este valor por el origen exacto de tu GitHub Pages.
-# Ejemplo: "https://TUUSUARIO.github.io"
 ALLOWED_ORIGIN = "https://ironchildmc.github.io"
