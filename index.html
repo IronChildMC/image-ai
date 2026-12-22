@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101116">
+<title>Estudio — Style AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#171920;--panel2:#1d2029;--line:#2a2e3a;--muted:#9298a8;--text:#f2f3f7;--accent:#a18aff;--accent2:#7962dc;--green:#80d6ad;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30284a 0,transparent 34%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:28px 22px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}.brand{display:flex;align-items:center;gap:12px;font-family:'Space Grotesk';font-weight:700;font-size:20px;letter-spacing:-.5px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#c1aaff,#7458d6);display:grid;place-items:center;color:#15121f;font-size:19px}.top-note{color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:30px;padding:8px 12px}
+.hero{margin-bottom:34px}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}.hero h1{font-family:'Space Grotesk';font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-2px;margin:12px 0}.hero p{color:var(--muted);max-width:660px;line-height:1.65;margin:0;font-size:15px}
+.layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.panel{background:rgba(23,25,32,.92);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:0 12px 40px #0002}.panel.full{grid-column:1/-1}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font-family:'Space Grotesk';font-size:17px;margin:0;letter-spacing:-.3px}.step{font-size:11px;color:#c0b5ff;background:#30284a;padding:6px 9px;border-radius:20px}
+.drop{border:1px dashed #55506c;background:linear-gradient(140deg,#211e2c,#191a22);border-radius:14px;padding:27px 16px;text-align:center;transition:.2s}.drop.drag{border-color:var(--accent);background:#29233b}.drop-icon{font-size:26px;margin-bottom:8px}.drop strong{display:block;font-size:14px}.drop span{display:block;color:var(--muted);font-size:12px;margin-top:6px}.file-btn,.primary,.secondary{border:0;border-radius:10px;padding:11px 15px;font-weight:700;font-size:13px;transition:.18s}.file-btn{display:inline-block;margin-top:15px;background:#302a43;color:#d9ceff}.file-btn:hover{background:#40365c}.primary{background:linear-gradient(120deg,#b39dff,#8269e6);color:#171321}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.primary:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:#272a35;color:#e3e5ee;border:1px solid #373b49}.secondary:hover{background:#303442}
+.file-input{display:none}.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px;margin-top:14px}.thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#222;border:1px solid var(--line)}.thumb img{width:100%;height:100%;object-fit:cover}.thumb small{position:absolute;left:4px;bottom:4px;background:#000b;padding:3px 5px;border-radius:5px;font-size:9px;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:16px}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0}.status{font-size:12px;color:var(--muted);min-height:18px;margin-top:12px}.status.ok{color:var(--green)}.status.err{color:var(--red)}
+textarea{width:100%;min-height:180px;resize:vertical;border:1px solid var(--line);background:#111319;color:var(--text);border-radius:11px;padding:13px;line-height:1.6;font-size:13px;outline:none}textarea:focus,input:focus{border-color:#8f79e6}.field-label{display:block;font-size:12px;color:#c5c8d2;margin:0 0 8px}.prompt{min-height:110px}.field-row{display:flex;gap:10px;align-items:center;margin-top:12px}.field-row select{background:#111319;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px}
+.result-wrap{display:none;margin-top:16px}.result-wrap.show{display:block}.result-img{width:100%;max-height:620px;object-fit:contain;background:#101116;border:1px solid var(--line);border-radius:12px}.result-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}.result-actions span{font-size:11px;color:var(--muted)}
+footer{color:#777d8c;font-size:11px;text-align:center;margin-top:30px;line-height:1.7}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.panel.full{grid-column:auto}header{margin-bottom:34px}.shell{padding:20px 14px 42px}.hero h1{letter-spacing:-1.3px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><div class="logo">✳</div> ESTUDIO <span style="color:var(--accent)">/ AI</span></div><div class="top-note">POWERED BY CLOUDFLARE AI</div></header>
+<section class="hero"><div class="eyebrow">IMAGE STYLE WORKSPACE</div><h1>Tu estilo.<br>Una nueva dirección.</h1><p>Sube un ZIP con tus imágenes. La IA estudiará su estética, creará una guía visual y la utilizará como referencia para generar imágenes nuevas que mantengan la misma identidad.</p></section>
+
+<main class="layout">
+<section class="panel">
+<div class="panel-head"><h2>01 · Biblioteca visual</h2><span class="step">SUBIR ZIP</span></div>
+<div class="drop" id="drop">
+<div class="drop-icon">▧</div><strong>Arrastra aquí tu archivo ZIP</strong><span>O selecciona un archivo desde tu dispositivo</span>
+<label class="file-btn" for="zipFile">Elegir ZIP</label><input class="file-input" id="zipFile" type="file" accept=".zip,application/zip">
+</div>
+<div class="thumbs" id="thumbs"></div>
+<div class="actions"><button class="primary" id="analyzeBtn" disabled>Analizar imágenes</button><button class="secondary" id="clearBtn" disabled>Vaciar</button></div>
+<p class="hint">Admite PNG, JPG, JPEG, WEBP y GIF. Se analizarán hasta 12 imágenes por ZIP. El ZIP se abre en tu navegador; solo se envían las imágenes seleccionadas a Cloudflare para analizarlas.</p>
+<div class="status" id="uploadStatus"></div>
+</section>
+
+<section class="panel">
+<div class="panel-head"><h2>02 · ADN visual</h2><span class="step">CONTEXTO IA</span></div>
+<label class="field-label" for="styleProfile">Guía de estilo generada (puedes editarla)</label>
+<textarea id="styleProfile" placeholder="Aquí aparecerá el análisis: paleta, iluminación, composición, textura, trazo, ambiente y elementos recurrentes..."></textarea>
+<div class="actions"><button class="secondary" id="saveProfile">Guardar contexto</button><button class="secondary" id="resetProfile">Restablecer</button></div>
+<p class="hint">El contexto se guarda en este navegador. Las imágenes de referencia se mantienen en memoria mientras la página esté abierta.</p>
+<div class="status" id="profileStatus"></div>
+</section>
+
+<section class="panel full">
+<div class="panel-head"><h2>03 · Crear una imagen</h2><span class="step">GENERACIÓN</span></div>
+<label class="field-label" for="prompt">¿Qué imagen quieres crear?</label>
+<textarea class="prompt" id="prompt" placeholder="Ej.: Un pequeño zorro explorador en un bosque nocturno, con una linterna y una atmósfera tranquila..."></textarea>
+<div class="field-row"><label class="field-label" for="size" style="margin:0">Formato</label><select id="size"><option value="1024x1024">Cuadrado · 1:1</option><option value="1024x768">Horizontal · 4:3</option><option value="768x1024">Vertical · 3:4</option><option value="1280x720">Panorámico · 16:9</option></select><button class="primary" id="generateBtn" disabled>Generar imagen</button></div>
+<div class="status" id="generateStatus"></div>
+<div class="result-wrap" id="resultWrap"><img class="result-img" id="resultImg" alt="Imagen generada"><div class="result-actions"><span>Generada con FLUX.2 Klein · Cloudflare Workers AI</span><a class="file-btn" id="downloadBtn" download="estudio-generacion.png">Descargar PNG</a></div></div>
+</section>
+</main>
+<footer>ESTUDIO AI · El análisis y la generación se procesan mediante tu Cloudflare Worker.<br>Las referencias se usan para orientar el estilo, no para garantizar una copia exacta.</footer>
+</div>
+<script>
+/* CONFIGURACIÓN: pega aquí la URL de tu Cloudflare Worker */
+const API_URL = "PEGA_AQUI_LA_URL_DE_TU_WORKER";
+
+const $ = id => document.getElementById(id);
+let imageItems = [];
+let referenceImages = [];
+let currentZipName = "";
+
+function setStatus(id, text, kind="") {
+  const el=$(id); el.textContent=text; el.className="status"+(kind?" "+kind:"");
+}
+function checkConfig(){
+  if(!API_URL.startsWith("https://")) throw new Error("Configura API_URL en index.html con la URL de tu Worker.");
+}
+function dataUrlFromBlob(blob, maxSide=1024, quality=.84){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(), url=URL.createObjectURL(blob);
+    img.onload=()=>{
+      const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      URL.revokeObjectURL(url); resolve(canvas.toDataURL("image/jpeg",quality));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("No se pudo leer una imagen del ZIP."));};
+    img.src=url;
+  });
+}
+async function api(path, body){
+  checkConfig();
+  const response=await fetch(API_URL.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data=await response.json().catch(()=>({error:"Respuesta no válida del Worker"}));
+  if(!response.ok) throw new Error(data.error||`Error HTTP ${response.status}`);
+  return data;
+}
+function renderThumbs(){
+  $("thumbs").innerHTML="";
+  imageItems.forEach((item,i)=>{
+    const box=document.createElement("div");box.className="thumb";
+    const img=document.createElement("img");img.src=item.preview;img.alt=item.name;
+    const label=document.createElement("small");label.textContent=item.name;
+    box.append(img,label);$("thumbs").append(box);
+  });
+  $("analyzeBtn").disabled=!imageItems.length;
+  $("clearBtn").disabled=!imageItems.length;
+}
+async function loadZip(file){
+  if(!file || !file.name.toLowerCase().endsWith(".zip")){setStatus("uploadStatus","Selecciona un archivo .zip.","err");return;}
+  setStatus("uploadStatus","Abriendo ZIP en el navegador…");
+  try{
+    const zip=await JSZip.loadAsync(file);
+    const entries=Object.values(zip.files).filter(f=>!f.dir && /\.(png|jpe?g|webp|gif)$/i.test(f.name)).slice(0,12);
+    if(!entries.length) throw new Error("No se han encontrado imágenes compatibles dentro del ZIP.");
+    const next=[];
+    for(const entry of entries){
+      const blob=await entry.async("blob");
+      const preview=URL.createObjectURL(blob);
+      next.push({name:entry.name.split("/").pop(),blob,preview,data:null});
+    }
+    imageItems.forEach(x=>URL.revokeObjectURL(x.preview));
+    imageItems=next;referenceImages=[];currentZipName=file.name;
+    renderThumbs();setStatus("uploadStatus",`${next.length} imágenes listas de ${file.name}.`,"ok");
+    $("generateBtn").disabled=true;
+  }catch(e){setStatus("uploadStatus",e.message,"err");}
+}
+$("zipFile").addEventListener("change",e=>loadZip(e.target.files[0]));
+const drop=$("drop");
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");loadZip(e.dataTransfer.files[0])});
+$("clearBtn").onclick=()=>{imageItems.forEach(x=>URL.revokeObjectURL(x.preview));imageItems=[];referenceImages=[];renderThumbs();setStatus("uploadStatus","Biblioteca vacía.");$("generateBtn").disabled=true;};
+
+$("analyzeBtn").onclick=async()=>{
+  if(!imageItems.length)return;
+  $("analyzeBtn").disabled=true; $("generateBtn").disabled=true;
+  try{
+    const descriptions=[];
+    for(let i=0;i<imageItems.length;i++){
+      setStatus("uploadStatus",`Analizando imagen ${i+1} de ${imageItems.length}: ${imageItems[i].name}`);
+      const data=await dataUrlFromBlob(imageItems[i].blob,1024,.82);
+      imageItems[i].data=data;
+      const result=await api("/analyze",{image:data,name:imageItems[i].name});
+      descriptions.push({name:imageItems[i].name,description:result.description});
+      // La selección de referencias se limita a cuatro imágenes pequeñas para FLUX.
+      if(referenceImages.length<4){
+        referenceImages.push(await dataUrlFromBlob(imageItems[i].blob,480,.82));
+      }
+    }
+    setStatus("uploadStatus","Creando una guía visual a partir de todas las imágenes…");
+    const profile=await api("/profile",{images:descriptions,zipName:currentZipName});
+    $("styleProfile").value=profile.profile||"";
+    localStorage.setItem("estudio-style-profile",$("styleProfile").value);
+    $("generateBtn").disabled=false;
+    setStatus("uploadStatus",`Análisis terminado. ${descriptions.length} imágenes estudiadas.`,"ok");
+    setStatus("profileStatus","Contexto visual creado y guardado.","ok");
+  }catch(e){setStatus("uploadStatus",e.message,"err");}
+  finally{$("analyzeBtn").disabled=!imageItems.length;}
+};
+$("saveProfile").onclick=()=>{
+  localStorage.setItem("estudio-style-profile",$("styleProfile").value);
+  setStatus("profileStatus","Contexto guardado en este navegador.","ok");
+  $("generateBtn").disabled=!$("styleProfile").value.trim();
+};
+$("resetProfile").onclick=()=>{
+  $("styleProfile").value="";localStorage.removeItem("estudio-style-profile");
+  setStatus("profileStatus","Contexto eliminado.");$("generateBtn").disabled=true;
+};
+$("generateBtn").onclick=async()=>{
+  const prompt=$("prompt").value.trim(),profile=$("styleProfile").value.trim();
+  if(!prompt){setStatus("generateStatus","Escribe qué imagen quieres crear.","err");return;}
+  if(!profile){setStatus("generateStatus","Primero analiza un ZIP o escribe un contexto de estilo.","err");return;}
+  $("generateBtn").disabled=true;$("resultWrap").classList.remove("show");
+  try{
+    setStatus("generateStatus","Preparando referencias y generando imagen…");
+    const [width,height]=$("size").value.split("x").map(Number);
+    const result=await api("/generate",{prompt,styleProfile:profile,referenceImages:referenceImages.slice(0,4),width,height});
+    if(!result.image)throw new Error("Cloudflare no ha devuelto una imagen.");
+    const src=`data:image/png;base64,${result.image}`;
+    $("resultImg").src=src;$("downloadBtn").href=src;$("resultWrap").classList.add("show");
+    setStatus("generateStatus","Imagen creada correctamente.","ok");
+  }catch(e){setStatus("generateStatus",e.message,"err");}
+  finally{$("generateBtn").disabled=false;}
+};
+$("styleProfile").value=localStorage.getItem("estudio-style-profile")||"";
+if($("styleProfile").value)$("generateBtn").disabled=false;
+</script>
+</body>
+</html>

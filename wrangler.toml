@@ -1,0 +1,11 @@
+name = "estudio-style-ai"
+main = "worker.js"
+compatibility_date = "2026-12-22"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Cambia este valor por el origen exacto de tu GitHub Pages.
+# Ejemplo: "https://TUUSUARIO.github.io"
+ALLOWED_ORIGIN = "https://TUUSUARIO.github.io"
