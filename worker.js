@@ -1,4 +1,4 @@
-const VISION_MODEL = "@cf/qwen/qwen3.8-27b";
+const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
 const TEXT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 
