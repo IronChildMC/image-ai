@@ -8,4 +8,4 @@ binding = "AI"
 [vars]
 # Cambia este valor por el origen exacto de tu GitHub Pages.
 # Ejemplo: "https://TUUSUARIO.github.io"
-ALLOWED_ORIGIN = "https://TUUSUARIO.github.io"
+ALLOWED_ORIGIN = "https://ironchildmc.github.io"
